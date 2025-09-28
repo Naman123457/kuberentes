@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-manager-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: task-manager-api
+  template:
+    metadata:
+      labels:
+        app: task-manager-api
+    spec:
+      containers:
+      - name: task-manager-api
+        image: task-manager-api
+        imagePullPolicy: Never  # ← THIS IS THE KEY
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SPRING_DATA_MONGODB_URI
+          value: "mongodb://mongo-service:27017/taskdb"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-manager-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: task-manager-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
